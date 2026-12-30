@@ -7,7 +7,7 @@ const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
 } else {
-  app.setAppUserModelId('com.qingyin.player');
+  app.setAppUserModelId('com.qingying.player');
 
   let win = null;
 
@@ -39,7 +39,7 @@ if (!gotLock) {
       y: typeof st.y === 'number' ? st.y : undefined,
       minWidth: 880,
       minHeight: 600,
-      title: '轻音播放器',
+      title: '轻英播放器',
       backgroundColor: '#0a0d12',
       show: false,
       autoHideMenuBar: true,

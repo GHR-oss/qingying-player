@@ -1,9 +1,9 @@
 {
-  "name": "qingyin-player",
-  "version": "1.5.1",
-  "description": "轻音播放器 - 轻量本地音频播放器",
+  "name": "qingying-player",
+  "version": "1.6.0",
+  "description": "轻英播放器 - 轻量本地音频播放器",
   "main": "main.js",
-  "author": "QingYin",
+  "author": "QingYing",
   "license": "MIT",
   "private": true,
   "scripts": {
@@ -15,9 +15,9 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "appId": "com.qingyin.player",
-    "productName": "轻音播放器",
-    "copyright": "Copyright © 2026 轻音播放器",
+    "appId": "com.qingying.player",
+    "productName": "轻英播放器",
+    "copyright": "Copyright © 2026 轻英播放器",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -40,7 +40,7 @@
         }
       ],
       "icon": "assets/icon.ico",
-      "artifactName": "轻音播放器-${version}-安装程序.${ext}"
+      "artifactName": "轻英播放器-${version}-安装程序.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -49,7 +49,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "轻音播放器",
+      "shortcutName": "轻英播放器",
       "menuCategory": false,
       "language": "2052",
       "installerLanguages": [

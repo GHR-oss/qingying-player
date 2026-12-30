@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>轻音播放器</title>
+<title>轻英播放器</title>
 <style>
   :root{
     --bg:#0a0d12;
@@ -168,16 +168,34 @@
   input[type=range]:hover::-webkit-slider-thumb{background:#fff;}
   #vol{width:112px;}
 
-  #speed{width:140px;}
+  .speed-box{display:flex;flex-direction:column;gap:4px;}
+  .speed-row{display:flex;align-items:center;gap:8px;}
+  #speed{width:168px;}
   #speed::-webkit-slider-runnable-track{
     background:linear-gradient(to right,#4b8bff 0%,#4b8bff var(--fill,33.33%),#26313f var(--fill,33.33%),#26313f 100%);
   }
+  .speed-presets{display:flex;align-items:center;gap:4px;}
+  .sp{
+    padding:1px 5px;border-radius:5px;border:1px solid var(--line);background:#141b25;
+    color:#7f8da2;font-size:10.5px;line-height:1.5;cursor:pointer;font-variant-numeric:tabular-nums;
+    transition:all .12s;
+  }
+  .sp:hover{color:#d6e4ff;border-color:#31425a;}
+  .sp.on{background:rgba(75,139,255,.18);border-color:rgba(75,139,255,.58);color:#b7d1ff;font-weight:600;}
 
   /* ---------- 题目定位 ---------- */
   .segs{margin-top:16px;border-top:1px solid var(--line);padding-top:11px;}
-  .seg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:10px;}
-  .seg-title{font-size:12px;color:#93a1b5;letter-spacing:.5px;}
-  .seg-info{font-size:11.5px;color:#5b697d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .seg-head{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+  .seg-title{font-size:12px;color:#93a1b5;letter-spacing:.5px;flex:0 0 auto;}
+  .seg-info{font-size:11.5px;color:#5b697d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto;}
+  .odd-switch{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#8493a8;cursor:pointer;user-select:none;white-space:nowrap;flex:0 0 auto;}
+  .odd-switch input{position:absolute;opacity:0;width:0;height:0;}
+  .odd-switch i{position:relative;display:inline-block;width:28px;height:16px;border-radius:99px;background:#26313f;transition:background .15s;flex:0 0 auto;}
+  .odd-switch i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#8c9aae;transition:transform .15s,background .15s;}
+  .odd-switch input:checked + i{background:rgba(75,139,255,.78);}
+  .odd-switch input:checked + i::after{transform:translateX(12px);background:#fff;}
+  .odd-switch:hover{color:#cfdcf0;}
+  .odd-switch input:focus-visible + i{outline:2px solid #4b8bff;outline-offset:2px;}
   .seg-row{display:flex;align-items:flex-start;gap:9px;margin-bottom:5px;}
   .seg-row:last-child{margin-bottom:0;}
   .sec-lbl{flex:0 0 auto;width:34px;font-size:11px;color:#5b697d;padding-top:5px;letter-spacing:.3px;}
@@ -274,7 +292,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="7" cy="17" r="3"/><circle cx="18" cy="15" r="3"/><path d="M10 17V6l11-2v11"/>
       </svg>
-      <span>轻音播放器</span><small>本地音频 · 离线运行</small>
+      <span>轻英播放器</span><small>本地音频 · 离线运行</small>
     </div>
     <div class="tools">
       <button class="btn primary" id="importBtn">
@@ -343,13 +361,29 @@
         </div>
         <div class="tuner">
           <span class="lbl">速度</span>
-          <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1" title="播放速度（0.5x–2.0x，每格 0.05x）">
-          <span class="val" id="speedVal">1x</span>
+          <div class="speed-box">
+            <div class="speed-row">
+              <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1" title="播放速度（0.5x–2.0x，每格 0.05x）">
+              <span class="val" id="speedVal">1x</span>
+            </div>
+            <div class="speed-presets" id="speedPresets" aria-label="固定倍速快捷选择">
+              <button class="sp" data-s="0.5" type="button">0.5x</button>
+              <button class="sp" data-s="0.75" type="button">0.75x</button>
+              <button class="sp" data-s="1" type="button">1.0x</button>
+              <button class="sp" data-s="1.25" type="button">1.25x</button>
+              <button class="sp" data-s="1.5" type="button">1.5x</button>
+              <button class="sp" data-s="2" type="button">2.0x</button>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="segs" id="segsWrap" style="display:none">
-        <div class="seg-head"><span class="seg-title">题目定位</span><span class="seg-info" id="segInfo"></span></div>
+        <div class="seg-head">
+          <span class="seg-title">题目定位</span>
+          <label class="odd-switch" title="非常规听力：不按高考格式分组，每一声“叮咚”单独算一题"><input type="checkbox" id="oddMode"><i></i><span>非常规听力</span></label>
+          <span class="seg-info" id="segInfo"></span>
+        </div>
         <div class="seg-body" id="segBody"></div>
       </div>
     </section>
@@ -383,7 +417,7 @@
     progress: $('#progress'), pFill: $('#pFill'), pBuf: $('#pBuf'), pKnob: $('#pKnob'),
     playBtn: $('#playBtn'), prevBtn: $('#prevBtn'), nextBtn: $('#nextBtn'), repBtn: $('#repBtn'),
     vol: $('#vol'), volVal: $('#volVal'), muteBtn: $('#muteBtn'), volIcon: $('#volIcon'),
-    speed: $('#speed'), speedVal: $('#speedVal'),
+    speed: $('#speed'), speedVal: $('#speedVal'), speedPresets: $('#speedPresets'), oddMode: $('#oddMode'),
     plBody: $('#plBody'), plCount: $('#plCount'),
     segsWrap: $('#segsWrap'), segInfo: $('#segInfo'), segBody: $('#segBody'), pMarks: $('#pMarks'),
     drop: $('#drop'), toast: $('#toast')
@@ -404,6 +438,7 @@
   var current = -1;
   var uid = 0;
   var speed = 1;
+  var oddMode = false;   // 非常规听力：每声“叮咚”单独作为一题
   var repeat = 1;        // 0 顺序播放 / 1 列表循环 / 2 单曲循环
   var lastVol = 0.9;
   var dragging = false, dragPos = 0;
@@ -440,7 +475,7 @@
   /* ---------------- 设置持久化 ---------------- */
   function saveSettings() {
     try {
-      localStorage.setItem('qy-player', JSON.stringify({ v: audio.volume, s: speed, r: repeat }));
+      localStorage.setItem('qy-player', JSON.stringify({ v: audio.volume, s: speed, r: repeat, odd: oddMode ? 1 : 0 }));
     } catch (e) {}
   }
   function loadSettings() {
@@ -451,6 +486,7 @@
       if (typeof o.v === 'number') { lastVol = o.v; }
       if (typeof o.s === 'number' && o.s >= 0.25 && o.s <= 4) { speed = Math.min(2, Math.max(0.5, o.s)); }
       if (typeof o.r === 'number' && o.r >= 0 && o.r <= 2) { repeat = o.r; }
+      if (o.odd === 1 || o.odd === true) { oddMode = true; }
     } catch (e) {}
   }
 
@@ -511,7 +547,7 @@
    * 输入为 10ms 步长的 RMS 包络（由解码后的 PCM 计算）。
    * 主要依据：短句间停顿(<1.8s)、两遍朗读间隔(1.7~8.4s)、读题/作答停顿(9~21s ≈ 5s×小题数)。
    */
-  function segmentEnvelope(env, hop) {
+  function segmentEnvelope(env, hop, oddMode) {
     // 判定“题间停顿/边界”的最短静音：题与题一般相隔约 5 秒，取 4.95s——
     // 既接得住 5 秒左右的题间停顿，又不把对话内部换气/换人的停顿误判成下一题
     var MIN_GAP = 4.95;
@@ -937,7 +973,49 @@
       }
     }
 
-    return { ok: true, thr: thr, T: T, nChunks: m, total: best.total, sections: best.sections, segs: best.segs };
+    // 非常规听力模式：不按高考格式分组，每一声“叮咚”提示音单独算一题
+    function chimeResult(list, auto) {
+      var out = [];
+      for (var ci = 0; ci < list.length; ci++) {
+        var st = list[ci];
+        if (st < 0.3) continue;
+        var en = (ci + 1 < list.length) ? list[ci + 1] : n * hop;
+        out.push({
+          start: Math.round(st * 100) / 100,
+          end: Math.round(en * 100) / 100,
+          q1: out.length + 1, q2: out.length + 1, n: 1, section: 1, gap: 0
+        });
+      }
+      return { ok: true, thr: thr, T: T, nChunks: m, total: out.length, sections: 1, segs: out, mode: 'chime', autoOdd: !!auto, qItems: [] };
+    }
+    if (oddMode) {
+      // 强制按提示音分题：没有检测到提示音就不切题
+      var ro = cues.length ? chimeResult(cues, false) : null;
+      if (ro && ro.total > 0) return ro;
+      return { ok: false, reason: 'no-chime', thr: thr, mode: 'chime' };
+    }
+    // 自动识别“每段录音一声提示音 + 约 10 秒作答停顿”的专项训练录音（如 30 段各 1 题、每段读两遍）：
+    // 若常规高考格式解出的题数明显不合理（非 20 题，且远多于提示音数），且提示音间隔均匀，则按“每声叮咚一题”输出
+    if (best.total !== 20 && cues.length >= 12 && best.total > cues.length * 1.25) {
+      var uni = true, prevC = null, mnIv = 1e9, mxIv = 0;
+      for (var ui = 0; ui < cues.length; ui++) {
+        if (prevC !== null) {
+          var iv = cues[ui] - prevC;
+          if (iv < 15 || iv > 80) { uni = false; break; }
+          if (iv < mnIv) mnIv = iv;
+          if (iv > mxIv) mxIv = iv;
+        }
+        prevC = cues[ui];
+      }
+      if (uni && mnIv > 0 && mxIv / mnIv <= 2.4) {
+        var ru = chimeResult(cues, true);
+        if (ru.total >= 8) {
+          return ru;
+        }
+      }
+    }
+
+    return { ok: true, thr: thr, T: T, nChunks: m, total: best.total, sections: best.sections, segs: best.segs, mode: 'normal' };
   }
 
 
@@ -1090,7 +1168,7 @@
         var known = (t.dur > 0) ? t.dur : ((isFinite(audio.duration) && audio.duration > 0 && tracks[current] === t) ? audio.duration : 0);
         return decodeForAnalysis(buf, known);
       }).then(function (dec) {
-        var res = segmentEnvelope(dec.env);
+        var res = segmentEnvelope(dec.env, undefined, oddMode);
         t.segRes = res && res.ok ? res : null;
         t.segState = 'done';
       }).catch(function () { t.segState = 'failed'; }).then(function () {
@@ -1121,6 +1199,24 @@
 
   function segLabel(s) { return s.q1 === s.q2 ? String(s.q1) : s.q1 + '-' + s.q2; }
 
+  // 切换“非常规听力”后清空已缓存的旧模式分析结果，当前曲目立即重新分析
+  function resetAnalysis() {
+    for (var ri = 0; ri < tracks.length; ri++) {
+      var tr = tracks[ri];
+      tr.segState = undefined; tr.segRes = null; tr.introDone = false;
+    }
+    activeSegIdx = -1;
+  }
+  function onOddChange() {
+    oddMode = !!el.oddMode.checked;
+    resetAnalysis();
+    saveSettings();
+    var t = tracks[current];
+    renderSegs();
+    if (t) ensureAnalysis(t);
+  }
+  el.oddMode.addEventListener('change', onOddChange);
+
   function renderSegs() {
     var t = tracks[current];
     activeSegIdx = -1;
@@ -1133,13 +1229,17 @@
     if (st === 'failed') { el.segInfo.textContent = '该音频无法分析'; el.segBody.innerHTML = ''; return; }
     var res = t.segRes;
     if (!res || !res.segs || res.segs.length < 2) {
-      el.segInfo.textContent = '未检测到分题停顿（整段播放）';
+      el.segInfo.textContent = oddMode ? '未检测到“叮咚”提示音，无法按提示音分题' : '未检测到分题停顿（整段播放）';
       el.segBody.innerHTML = '';
       return;
     }
     var segs = res.segs;
     var leadIn = segs[0] && segs[0].start > 4 ? segs[0].start : 0;
-    el.segInfo.textContent = '识别到 ' + res.total + ' 题' + (leadIn ? ' · 已跳过试音/片头 ' + fmt(leadIn) + ' 开始' : '') + ' · 点题号跳转';
+    if (res.mode === 'chime') {
+      el.segInfo.textContent = (oddMode ? '非常规听力 · 每声叮咚 1 题' : '已按提示音识别') + ' · 共 ' + res.total + ' 题' + (leadIn ? ' · 从 ' + fmt(leadIn) + ' 开始' : '') + ' · 点题号跳转';
+    } else {
+      el.segInfo.textContent = '识别到 ' + res.total + ' 题' + (leadIn ? ' · 已跳过试音/片头 ' + fmt(leadIn) + ' 开始' : '') + ' · 点题号跳转';
+    }
     var html = '', curSec = -1, i;
     for (i = 0; i < segs.length; i++) {
       var s = segs[i];
@@ -1245,13 +1345,13 @@
       el.tname.textContent = '未选择音频';
       el.tsub.textContent = '拖入文件，或点击右上角「导入音频」';
       el.durTime.textContent = '00:00';
-      document.title = '轻音播放器';
+      document.title = '轻英播放器';
       return;
     }
     el.tname.textContent = t.name;
     el.tsub.textContent = '第 ' + (current + 1) + ' 首 · 共 ' + tracks.length + ' 首';
     el.durTime.textContent = t.dur > 0 ? fmt(t.dur) : '--:--';
-    document.title = t.name + ' · 轻音播放器';
+    document.title = t.name + ' · 轻英播放器';
   }
 
   function setActive() {
@@ -1382,10 +1482,18 @@
     el.speedVal.textContent = trimNum(v) + 'x';
     if (Math.abs(parseFloat(el.speed.value) - v) > 0.001) el.speed.value = String(v);
     el.speed.style.setProperty('--fill', ((v - 0.5) / 1.5 * 100).toFixed(1) + '%');
+    var sps = el.speedPresets.querySelectorAll('.sp');
+    for (var si = 0; si < sps.length; si++) {
+      sps[si].classList.toggle('on', Math.abs(parseFloat(sps[si].dataset.s) - v) < 0.001);
+    }
     if (!silent) saveSettings();
   }
   el.speed.addEventListener('input', function () {
     setSpeed(parseFloat(el.speed.value));
+  });
+  el.speedPresets.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.sp') : null;
+    if (b) setSpeed(parseFloat(b.dataset.s));
   });
 
   function setRepeat(m) {
@@ -1620,6 +1728,7 @@
 
   /* ---------------- 初始化 ---------------- */
   loadSettings();
+  el.oddMode.checked = oddMode;
   setSpeed(speed, true);
   audio.volume = Math.min(1, Math.max(0, lastVol));
   el.vol.value = audio.volume;
